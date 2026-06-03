@@ -3,7 +3,6 @@ Agent nodes for story generation pipeline.
 """
 import re
 from pathlib import Path
-from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_core.tools import tool
@@ -25,34 +24,31 @@ def normalize_id(text: str) -> str:
     return normalized
 
 
-class ChapterOutput(BaseModel):
-    """Structured output for chapter generation."""
-    chapter_text: str = Field(description="The full chapter text in narrative format")
-    is_final_chapter: bool = Field(
-        description="Whether this is the final chapter of the story based on the archetype progression"
-    )
-
-
-class KnowledgeGraphOutput(BaseModel):
-    """Structured output for knowledge graph extraction."""
-    nodes: list[dict] = Field(
-        description="List of entity nodes with id, label, and type (character|event|object|location|organization)"
-    )
-    edges: list[dict] = Field(
-        description="List of relationship edges with from, to, and label fields"
-    )
-
-
 @tool
 def submit_chapter(chapter_text: str, is_final_chapter: bool) -> str:
     """Submit the completed chapter.
+
+    Args:
+        chapter_text: The full chapter text in narrative format
+        is_final_chapter: Whether this is the final chapter of the story
+
+    Returns:
+        Confirmation message
     """
     return f"Chapter submitted. Final: {is_final_chapter}"
 
 
 @tool
 def submit_knowledge_graph(nodes: list[dict], edges: list[dict]) -> str:
-    """Submit the extracted knowledge graph."""
+    """Submit the extracted knowledge graph.
+
+    Args:
+        nodes: List of entity nodes with id, label, and type fields
+        edges: List of relationship edges with from, to, and label fields
+
+    Returns:
+        Confirmation message
+    """
     return f"Knowledge graph submitted with {len(nodes)} nodes and {len(edges)} edges"
 
 
